@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14245a">
+<title>ZPH SMART LEARNING</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f2f5ff;color:#182342}
+header{background:linear-gradient(120deg,#14245a,#2878d5);color:white;padding:25px 18px;border-radius:0 0 25px 25px}
+header h2{margin:0;font-size:22px}
+header p{font-size:12px;opacity:.85}
+main{max-width:850px;margin:auto;padding:15px}
+.card{background:white;padding:18px;border-radius:16px;margin:14px 0;box-shadow:0 4px 15px #17244b12}
+h3{margin-top:0}
+input,select{width:100%;padding:13px;border:1px solid #dce2ef;border-radius:10px;margin:8px 0 14px}
+button{border:0;border-radius:10px;padding:12px 16px;background:#2864df;color:white;font-weight:bold;cursor:pointer;margin:4px}
+.secondary{background:#eaf0ff;color:#2450b8}
+.subjects{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.subject{background:#fff;border:1px solid #e2e8f5;padding:17px;border-radius:14px;text-align:left;color:#182342}
+.subject strong{display:block;margin-top:8px}
+.option{display:block;width:100%;text-align:left;background:#f2f5fc;color:#182342;margin:8px 0;border:1px solid #e2e8f5}
+.option.selected{border:2px solid #2864df;background:#eaf0ff}
+.progress{height:8px;background:#e5eaf5;border-radius:10px;margin:15px 0}
+.progress div{height:8px;background:#2864df;border-radius:10px}
+.hidden{display:none}
+.muted{color:#77819a;font-size:13px}
+.result{background:#eef8f2;padding:14px;border-radius:12px}
+.review{padding:12px 0;border-bottom:1px solid #e7eaf2}
+footer{text-align:center;color:#8790a5;font-size:12px;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h2>🎓 ZPH SMART LEARNING</h2>
+<p>LEARN • PRACTICE • ACHIEVE</p>
+</header>
+<main>
+
+<section id="register" class="card hidden">
+<h3>Student Registration</h3>
+<p class="muted">Create your student profile.</p>
+<label>Full Name</label>
+<input id="studentName" placeholder="Enter your full name">
+<label>Class</label>
+<select id="studentClass">
+<option value="">Select Class</option>
+<option>6</option><option>7</option><option>8</option>
+<option>9</option><option>10</option>
+</select>
+<label>School</label>
+<input id="schoolName" value="ZPH SCHOOL MABGAM">
+<button onclick="register()">Create Profile</button>
+</section>
+
+<section id="home" class="hidden">
+<div class="card">
+<h3 id="welcome">Welcome!</h3>
+<p class="muted" id="studentInfo"></p>
+<button class="secondary" onclick="showProfile()">My Profile</button>
+</div>
+<div class="card">
+<h3>📚 Choose Your Subject</h3>
+<div class="subjects" id="subjectList"></div>
+</div>
+<div class="card">
+<h3>🧑‍🏫 Teacher Dashboard</h3>
+<p class="muted">View practice activity recorded on this device.</p>
+<button onclick="showTeacher()">Open Teacher Dashboard</button>
+</div>
+</section>
+
+<section id="quiz" class="card hidden">
+<button class="secondary" onclick="goHome()">Exit Test</button>
+<p class="muted" id="subjectTitle"></p>
+<p id="questionNumber"></p>
+<div class="progress"><div id="progressBar"></div></div>
+<h3 id="questionText"></h3>
+<div id="answerOptions"></div>
+<button class="secondary" onclick="previousQuestion()" id="previousBtn">Previous</button>
+<button onclick="nextQuestion()" id="nextBtn">Next</button>
+</section>
+
+<section id="result" class="card hidden">
+<h2>📊 Your Result</h2>
+<div class="result">
+<h2 id="scoreText"></h2>
+<p id="percentageText"></p>
+<p id="resultMessage"></p>
+</div>
+<h3>Answer Review</h3>
+<div id="answerReview"></div>
+<button onclick="retryQuiz()">Try Again</button>
+<button class="secondary" onclick="goHome()">Home</button>
+</section>
+
+<section id="profile" class="card hidden">
+<h3>👤 My Profile</h3>
+<div id="profileInfo"></div>
+<h3>Previous Test History</h3>
+<div id="testHistory"></div>
+<button class="secondary" onclick="goHome()">Home</button>
+</section>
+
+<section id="teacher" class="card hidden">
+<h3>🧑‍🏫 Teacher Dashboard</h3>
+<div id="teacherStats"></div>
+<p class="muted">This demo dashboard displays information stored on this device only. It is not a secure teacher account.</p>
+<button class="secondary" onclick="goHome()">Home</button>
+</section>
+
+<footer>ZPH SCHOOL MABGAM • ZPH SMART LEARNING</footer>
+</main>
+
+<script>
+const subjects=[
+{name:"Maths",icon:"➗",questions:[
+["What is the approximate value of √2?",["1.14","1.41","2.14","2.41"],1],
+["Which is a prime number?",["9","15","17","21"],2],
+["What is 12 × 8?",["86","94","96","108"],2],
+["The sum of angles in a triangle is:",["90°","180°","270°","360°"],1],
+["What is 25% of 200?",["25","40","50","75"],2]
+]},
+{name:"Science",icon:"🔬",questions:[
+["Which organ pumps blood?",["Lungs","Heart","Kidney","Brain"],1],
+["Which gas do plants absorb?",["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"],2],
+["The basic unit of life is:",["Tissue","Organ","Cell","System"],2],
+["Which force pulls objects towards Earth?",["Friction","Gravity","Magnetism","Muscular force"],1],
+["Water boils at sea level at:",["50°C","75°C","100°C","150°C"],2]
+]},
+{name:"English",icon:"📖",questions:[
+["Choose the plural of child.",["Childs","Children","Childes","Childrens"],1],
+["Which is a noun?",["Quickly","Beautiful","Teacher","Run"],2],
+["Opposite of ancient:",["Old","Modern","Historic","Past"],1],
+["Choose the correct spelling.",["Beautifull","Beutiful","Beautiful","Beautifal"],2],
+["A sentence usually begins with a:",["Small letter","Capital letter","Number","Comma"],1]
+]},
+{name:"Geography",icon:"🌍",questions:[
+["Which is the largest continent?",["Africa","Asia","Europe","Australia"],1],
+["The Earth is approximately:",["Flat","Spherical","Cube-shaped","Triangular"],1],
+["A major source of fresh water is:",["Oceans","Rivers","Seas","Salt lakes"],1],
+["The Equator is at:",["0° latitude","0° longitude","90° north","90° south"],0],
+["The Sun appears to rise in the:",["West","North","East","South"],2]
+]},
+{name:"History",icon:"🏛️",questions:[
+["Who is known as the Father of the Indian Constitution?",["Mahatma Gandhi","B. R. Ambedkar","Jawaharlal Nehru","Sardar Patel"],1],
+["India became independent in:",["1945","1946","1947","1950"],2],
+["The Taj Mahal is in:",["Delhi","Agra","Jaipur","Mumbai"],1],
+["Who was the first Prime Minister of India?",["B. R. Ambedkar","Rajendra Prasad","Jawaharlal Nehru","Sardar Patel"],2],
+["The Indian national flag has how many main colours?",["Two","Three","Four","Five"],1]
+]},
+{name:"Politics",icon:"⚖️",questions:[
+["India is a:",["Monarchy","Democracy","Military rule","Colony"],1],
+["The Constitution is the:",["Supreme law","Newspaper","State","Court building"],0],
+["Who elects members of the Lok Sabha?",["Voters","Judges","Governors","Army"],0],
+["The head of the Indian state is the:",["Prime Minister","President","Chief Minister","Speaker"],1],
+["Voting in India is generally for citizens aged:",["16 and above","18 and above","21 and above","25 and above"],1]
+]},
+{name:"Economics",icon:"📈",questions:[
+["Money is commonly used as a:",["Medium of exchange","Weather tool","Transport","Crop"],0],
+["A person who buys goods is a:",["Producer","Consumer","Supplier","Farmer only"],1],
+["A budget is a plan of:",["Income and expenditure","Holidays","Sports","Travel"],0],
+["Which is a basic need?",["Luxury car","Food","Video game","Jewellery"],1],
+["Saving means:",["Spending all money","Keeping money for later","Borrowing more","Losing money"],1]
+]},
+{name:"General Knowledge",icon:"💡",questions:[
+["What is the capital of India?",["Mumbai","Hyderabad","New Delhi","Chennai"],2],
+["How many days are in a leap year?",["365","366","364","360"],1],
+["Which planet is called the Red Planet?",["Venus","Mars","Jupiter","Saturn"],1],
+["What is the national animal of India?",["Lion","Elephant","Tiger","Peacock"],2],
+["How many colours are commonly listed in a rainbow?",["Five","Six","Seven","Eight"],2]
+]}
+];
+
+let student=JSON.parse(localStorage.getItem("zphStudent")||"null");
+let history=JSON.parse(localStorage.getItem("zphHistory")||"[]");
+let currentSubject="Maths",index=0,answers=[];
+
+function hideAll(){
+["register","home","quiz","result","profile","teacher"].forEach(id=>{
+document.getElementById(id).classList.add("hidden");
+});
+}
+function save(){
+localStorage.setItem("zphStudent",JSON.stringify(student));
+localStorage.setItem("zphHistory",JSON.stringify(history));
+}
+function register(){
+let name=document.getElementById("studentName").value.trim();
+let grade=document.getElementById("studentClass").value;
+let school=document.getElementById("schoolName").value.trim();
+if(name.length<2||!grade){alert("Enter your full name and select your class.");return;}
+student={name,grade,school};
+save();showHome();
+}
+function showHome(){
+hideAll();
+document.getElementById("home").classList.remove("hidden");
+document.getElementById("welcome").textContent="Welcome, "+student.name+"!";
+document.getElementById("studentInfo").textContent="Class "+student.grade+" • "+student.school;
+renderSubjects();
+}
+function renderSubjects(){
+document.getElementById("subjectList").innerHTML=subjects.map(s=>
+'<button class="subject" onclick="startQuiz('+JSON.stringify(s.name)+')"><span style="font-size:26px">'+s.icon+'</span><strong>'+s.name+'</strong><small>5 Practice Questions</small></button>'
+).join("");
+}
+function startQuiz(name){
+currentSubject=name;index=0;answers=[];
+hideAll();document.getElementById("quiz").classList.remove("hidden");
+renderQuestion();
+}
+function renderQuestion(){
+let s=subjects.find(x=>x.name===currentSubject);
+let q=s.questions[index];
+document.getElementById("subjectTitle").textContent=currentSubject;
+document.getElementById("questionNumber").textContent="Question "+(index+1)+" of "+s.questions.length;
+document.getElementById("progressBar").style.width=((index+1)/s.questions.length*100)+"%";
+document.getElementById("questionText").textContent=q[0];
+document.getElementById("answerOptions").innerHTML=q[1].map((a,i)=>
+'<button class="option '+(answers[index]===i?"selected":"")+'" onclick="chooseAnswer('+i+')">'+String.fromCharCode(65+i)+". "+a+'</button>'
+).join("");
+document.getElementById("previousBtn").disabled=index===0;
+document.getElementById("nextBtn").textContent=index===s.questions.length-1?"Finish Test":"Next";
+}
+function chooseAnswer(i){answers[index]=i;renderQuestion();}
+function nextQuestion(){
+let s=subjects.find(x=>x.name===currentSubject);
+if(answers[index]===undefined){alert("Please select an answer.");return;}
+if(index<s.questions.length-1){index++;renderQuestion();}
+else finishQuiz();
+}
+function previousQuestion(){if(index>0){index--;renderQuestion();}}
+function finishQuiz(){
+let s=subjects.find(x=>x.name===currentSubject),correct=0;
+s.questions.forEach((q,i)=>{if(answers[i]===q[2])correct++;});
+let percent=Math.round(correct/s.questions.length*100);
+history.push({subject:currentSubject,score:correct,total:s.questions.length,percent,date:new Date().toISOString()});
+save();
+document.getElementById("scoreText").textContent=correct+" / "+s.questions.length;
+document.getElementById("percentageText").textContent=percent+"%";
+document.getElementById("resultMessage").textContent="Good effort, "+student.name+"!";
+document.getElementById("answerReview").innerHTML=s.questions.map((q,i)=>{
+let ok=answers[i]===q[2];
+return '<div class="review"><b>Q'+(i+1)+'. '+q[0]+'</b><p>Your answer: '+(answers[i]===undefined?"Not answered":q[1][answers[i]])+'</p><p style="color:#159b69">Correct answer: '+q[1][q[2]]+'</p><b style="color:'+(ok?'#159b69':'#dc4b58')+'">'+(ok?'Correct':'Incorrect')+'</b></div>';
+}).join("");
+hideAll();document.getElementById("result").classList.remove("hidden");
+}
+function retryQuiz(){startQuiz(currentSubject);}
+function goHome(){showHome();}
+function showProfile(){
+hideAll();document.getElementById("profile").classList.remove("hidden");
+document.getElementById("profileInfo").innerHTML="<p><b>Name:</b> "+student.name+"</p><p><b>Class:</b> "+student.grade+"</p><p><b>School:</b> "+student.school+"</p>";
+let mine=history.slice().reverse();
+document.getElementById("testHistory").innerHTML=mine.length?mine.map(h=>'<div class="review"><b>'+h.subject+'</b><p>'+h.score+'/'+h.total+' marks • '+h.percent+'%</p><small>'+new Date(h.date).toLocaleDateString()+'</small></div>').join(""):"<p class='muted'>No tests taken yet.</p>";
+}
+function showTeacher(){
+hideAll();document.getElementById("teacher").classList.remove("hidden");
+let avg=history.length?Math.round(history.reduce((a,b)=>a+b.percent,0)/history.length):0;
+document.getElementById("teacherStats").innerHTML="<p><b>Tests taken on this device:</b> "+history.length+"</p><p><b>Average score:</b> "+avg+"%</p><p><b>Current student:</b> "+student.name+"</p>";
+}
+if(student)showHome();
+else{hideAll();document.getElementById("register").classList.remove("hidden");}
+</script>
+</body>
+</html>
